@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Secrets: never commit API keys
+.env
+.streamlit/secrets.toml
+# Large files: GitHub rejects files over 100 MB. Keep big raw data out of Git and rebuild it with your acquisition script.
+data/raw/large/
+*.zip
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
