@@ -1,0 +1,7 @@
+table,raw_rows,clean_rows,removed,note
+acs_zcta,33772,27,33745,filtered to DC ZCTAs (200xx)
+listings_snapshot,23625,23625,0,4 snapshots stacked
+calendar_night,2520690,2520690,0,
+reviews,486604,486604,0,
+zillow_zori,2982,2215,767,"DC ZIP x month cells after unpivoting (filtered from 8,355 U.S. ZIP rows)"
+zillow_zhvi,7040,6892,148,"DC ZIP x month cells after unpivoting (filtered from 27,996 U.S. ZIP rows)"
