@@ -51,3 +51,13 @@ MAX_STR_NIGHTS = 30              # DC: a short-term rental is a stay of 30 night
 NEAREST_ZCTA_MAX_METERS = 500    # fallback for listings just outside a ZCTA polygon
 PRICE_MIN, PRICE_MAX = 10, 10_000  # nightly prices outside this range are treated as errors
 PROJECTED_CRS = "EPSG:26918"     # UTM zone 18N, metres; good for DC distances
+
+# ---------------------------------------------------------------- dimensional model (Milestone 3)
+MODEL = ROOT / "data" / "model"                     # output of 03_build_model.py
+UNKNOWN_KEY = -1                                    # surrogate key of every dimension's "Unknown" row
+DATE_START, DATE_END = "2000-01-01", "2027-12-31"   # dim_date covers Zillow history and calendar nights
+STR_NIGHT_CAP = 90                                  # DC cap on whole-home vacation-rental nights per year
+# Inside Airbnb removed price from the two older scrapes (0 priced rows), so price and revenue
+# KPIs use only these snapshots.
+PRICED_SNAPSHOTS = ["2026-06-24", "2026-09-19"]
+IMPUTE_MIN_GROUP = 5                                # a peer group needs at least this many priced listings
