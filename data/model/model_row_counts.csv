@@ -1,0 +1,10 @@
+table,rows,clean_source_rows
+dim_date,10228,
+dim_zip,28,
+dim_listing,8663,
+dim_host,3908,
+dim_room_type,5,
+dim_license_status,5,
+fact_listing_snapshot,23625,23625
+fact_calendar_night,2520690,2520690
+fact_zip_month_housing,6892,6892
