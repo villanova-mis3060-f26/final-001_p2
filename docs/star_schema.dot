@@ -1,0 +1,55 @@
+// Star schema (fact constellation) for the DC STR investment screen.
+// Render:  dot -Tpng docs/star_schema.dot -o docs/star_schema.png
+digraph star {
+  graph [rankdir=LR, splines=true, nodesep=0.35, ranksep=1.1, fontname="Helvetica", bgcolor="white",
+         label="DC Short-Term Rental Investment Screen: star schema (3 facts, 6 dimensions; dim_zip is conformed across Inside Airbnb, Zillow and Census)",
+         labelloc=t, fontsize=16];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [color="#6b7280", arrowhead=none, penwidth=1.2, fontname="Helvetica", fontcolor="#374151"];
+
+  dim_listing [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dbeafe"><b>dim_listing</b> (8,663)</td></tr>
+    <tr><td align="left">PK listing_key<br align="left"/>NK listing_id<br align="left"/>neighbourhood, property_type<br align="left"/>bedrooms, bedroom_group<br align="left"/>accommodates, lat / lon<br align="left"/>first_seen, last_seen<br align="left"/></td></tr></table>>];
+  dim_host [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dbeafe"><b>dim_host</b> (3,908)</td></tr>
+    <tr><td align="left">PK host_key<br align="left"/>NK host_id<br align="left"/>host_type, is_superhost<br align="left"/>host_listings_count<br align="left"/></td></tr></table>>];
+  dim_room_type [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dbeafe"><b>dim_room_type</b> (5)</td></tr>
+    <tr><td align="left">PK room_type_key<br align="left"/>NK room_type<br align="left"/>is_entire_home<br align="left"/></td></tr></table>>];
+  dim_license_status [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dbeafe"><b>dim_license_status</b> (5)</td></tr>
+    <tr><td align="left">PK license_status_key<br align="left"/>NK license_status<br align="left"/>is_licensed<br align="left"/></td></tr></table>>];
+
+  fact_listing_snapshot [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#fde68a"><b>fact_listing_snapshot</b> (23,625)</td></tr>
+    <tr><td align="left"><i>one row per listing per scrape date</i></td></tr>
+    <tr><td align="left">FK listing_key, host_key, zip_key<br align="left"/>FK snapshot_date_key<br align="left"/>FK room_type_key, license_status_key<br align="left"/>listing_count, price_used, price_actual<br align="left"/>est_booked_nights_l365d, str_revenue_capped<br align="left"/>is_str, price_source (flags)<br align="left"/></td></tr></table>>];
+  fact_calendar_night [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#fde68a"><b>fact_calendar_night</b> (2,520,690)</td></tr>
+    <tr><td align="left"><i>one row per listing per future night</i></td></tr>
+    <tr><td align="left">FK listing_key, host_key, zip_key<br align="left"/>FK night_date_key, snapshot_date_key<br align="left"/>FK room_type_key, license_status_key<br align="left"/>night_count, nights_available<br align="left"/>nights_unavailable<br align="left"/></td></tr></table>>];
+  fact_zip_month_housing [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#fde68a"><b>fact_zip_month_housing</b> (6,892)</td></tr>
+    <tr><td align="left"><i>one row per ZIP per month</i></td></tr>
+    <tr><td align="left">FK zip_key, month_date_key<br align="left"/>zori_monthly_rent<br align="left"/>zhvi_home_value<br align="left"/></td></tr></table>>];
+
+  dim_zip [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#bbf7d0"><b>dim_zip</b> (28): CONFORMED</td></tr>
+    <tr><td align="left">PK zip_key<br align="left"/>NK zip<br align="left"/>in_airbnb, in_zillow, in_census<br align="left"/>housing_units, renter_share<br align="left"/>median_gross_rent, median_income<br align="left"/></td></tr></table>>];
+  dim_date [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#bbf7d0"><b>dim_date</b> (10,228): CONFORMED</td></tr>
+    <tr><td align="left">PK date_key (YYYYMMDD)<br align="left"/>date, year, quarter, month<br align="left"/>month_name, day_of_week<br align="left"/>is_weekend<br align="left"/></td></tr></table>>];
+
+  {rank=same; dim_listing; dim_host; dim_room_type; dim_license_status}
+  {rank=same; fact_listing_snapshot; fact_calendar_night; fact_zip_month_housing}
+  {rank=same; dim_zip; dim_date}
+
+  dim_listing -> fact_listing_snapshot; dim_listing -> fact_calendar_night;
+  dim_host -> fact_listing_snapshot; dim_host -> fact_calendar_night;
+  dim_room_type -> fact_listing_snapshot; dim_room_type -> fact_calendar_night;
+  dim_license_status -> fact_listing_snapshot; dim_license_status -> fact_calendar_night;
+  fact_listing_snapshot -> dim_zip; fact_calendar_night -> dim_zip; fact_zip_month_housing -> dim_zip;
+  fact_listing_snapshot -> dim_date [label="snapshot", fontsize=9];
+  fact_calendar_night -> dim_date [label="night, snapshot", fontsize=9];
+  fact_zip_month_housing -> dim_date [label="month", fontsize=9];
+}

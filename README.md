@@ -43,10 +43,14 @@ pip install -r requirements.txt
 # Census key: copy .env.example to .env and add your key (free: https://api.census.gov/data/key_signup.html)
 python pipeline/01_acquire.py      # downloads raw files, writes data/raw/manifest.csv
 python pipeline/02_clean.py        # writes data/clean/*.parquet and data_quality_log.md
-python pipeline/03_build_model.py  # Milestone 3
-python pipeline/04_validate.py     # Milestone 3
+python pipeline/03_build_model.py  # writes the star schema to data/model/ and model_build_log.md
+python pipeline/04_validate.py     # 74 checks: keys, orphans, reconciliation to raw; validation_results.md
+pytest                             # 23 known-answer KPI tests (tests/)
 python pipeline/05_audit_numbers.py  # Milestone 4
 ```
+
+`03_build_model.py`, `04_validate.py` and `pytest` need only the committed files (raw listings,
+Census JSON, Zillow DC samples and `data/clean/`). They do not need the large raw downloads.
 
 ### Large raw files
 GitHub rejects files over 100 MB, so the calendar, reviews, Zillow and ZCTA-shape files are saved in
@@ -66,6 +70,18 @@ Note: Inside Airbnb only keeps recent scrapes available for free. If a snapshot 
   It is clipped to the shoreline, so listings just outside a polygon are assigned to the nearest ZCTA
   within 500 m (81 rows; see DQ12 in `data_quality_log.md`).
 
+## Changes for Milestone 3 (responding to the M2 feedback)
+- **Team commits:** Milestone 3 (model, validation, KPIs, tests and documentation) was built and
+  committed by Jacob Srivastava.
+- **Price and revenue (DQ06):** 9,774 of the 11,403 blank prices come from the two older scrapes,
+  where Inside Airbnb published no prices at all. Price and revenue KPIs use the 2026-06-24 and
+  2026-09-19 scrapes. Their 1,649 blank prices are imputed from similar listings and flagged, and
+  price coverage by ZIP is saved for the dashboard. Full method: `model_design.md`; counts:
+  `data/model/model_build_log.md`.
+- **Fact tables and conformed dimension:** three facts (`fact_listing_snapshot`,
+  `fact_calendar_night`, `fact_zip_month_housing`) share a conformed `dim_zip` that joins Inside
+  Airbnb, Zillow and Census, plus a conformed `dim_date`.
+
 ## Folder layout
 ```
 pipeline/            numbered scripts, plus config.py (all URLs, dates and rules in one place)
@@ -73,14 +89,18 @@ data/raw/            raw files exactly as downloaded (never edited) and manifest
 data/raw/large/      raw files too big for GitHub (gitignored, rebuilt by 01_acquire.py)
 data/raw/samples/    committed samples of the large files
 data/clean/          clean tables (Parquet) and row_counts.csv
+data/model/          star schema (Parquet), model_build_log.md, validation_results.md, price_coverage_by_zip.csv
+kpi/kpis.py          all KPI logic (no Streamlit code); imported by the app, tests and audit
+tests/               pytest known-answer tests and HAND_CALCULATIONS.md
+docs/                star schema diagram (star_schema.dot -> star_schema.png)
 ```
 
 ## Required files (see Section 7 of the instructions)
 - [x] `proposal.pdf`
 - [x] `data_quality_log.md`
-- [ ] `model_design.md` (with star schema image)
-- [ ] `kpi_dictionary.md`
-- [ ] KPI tests (`tests/`)
+- [x] `model_design.md` (with star schema image)
+- [x] `kpi_dictionary.md`
+- [x] KPI tests (`tests/`)
 - [ ] Dashboard (app code + URL)
 - [ ] `memo.pdf` and `audit.md`
 - [x] `ai_log.md` (started)
