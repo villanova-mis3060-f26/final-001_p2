@@ -223,10 +223,15 @@ def occupancy_by(nights, by):
 # =====================================================================
 # ZIP scorecard: the STR-vs-LTR answer for every ZIP (dashboard + memo)
 # =====================================================================
-def zip_scorecard(model, snapshot_date_key, entire_home_str_only=True):
+def zip_scorecard(model, snapshot_date_key, entire_home_str_only=True, listings=None,
+                  nights=STR_NIGHT_CAP):
     """One row per ZIP: typical price, 90-night STR revenue, a year of rent, break-even rate,
-    gap, yields and saturation, all from the KPI functions above."""
-    lv = listing_view(model)
+    gap, yields and saturation, all from the KPI functions above.
+
+    listings: optional listing_view() rows that are already filtered (the dashboard passes its
+    slicer selection); default is every listing. nights: STR nights booked per year (default
+    the 90-night cap; the dashboard's sensitivity slider can lower it)."""
+    lv = listing_view(model) if listings is None else listings
     lv = lv[lv["snapshot_date_key"] == snapshot_date_key]
     if entire_home_str_only:
         lv = lv[_is_true(lv["is_str"]) & lv["room_type"].eq("Entire home/apt")]
@@ -240,7 +245,7 @@ def zip_scorecard(model, snapshot_date_key, entire_home_str_only=True):
         price = median_nightly_price(grp)
         rent = ltr_annual_rent(latest["zori"].get(z, np.nan))
         value = latest["zhvi"].get(z, np.nan)
-        str_rev = str_revenue_at_cap(price)
+        str_rev = str_revenue_at_cap(price, nights)
         rows.append({
             "zip": z,
             "listings": active_listings(grp),
@@ -250,7 +255,7 @@ def zip_scorecard(model, snapshot_date_key, entire_home_str_only=True):
             "imputed_price_share": imputed_price_share(grp),
             "str_revenue_at_cap": str_rev,
             "ltr_annual_rent": rent,
-            "break_even_nightly_rate": break_even_nightly_rate(rent),
+            "break_even_nightly_rate": break_even_nightly_rate(rent, nights),
             "str_minus_ltr": str_minus_ltr(str_rev, rent),
             "str_gross_yield": gross_yield(str_rev, value),
             "ltr_gross_yield": gross_yield(rent, value),

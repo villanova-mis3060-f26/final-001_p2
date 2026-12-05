@@ -6,3 +6,5 @@ geopandas>=1.0
 pyogrio>=0.10
 shapely>=2.0
 pytest>=8
+streamlit>=1.50
+plotly>=5.24

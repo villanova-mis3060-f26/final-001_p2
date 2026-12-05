@@ -2,7 +2,9 @@
 
 All 19 KPIs are implemented in `kpi/kpis.py`, which contains no Streamlit code. The dashboard and the
 memo audit script both import it. Each KPI is tested against hand-calculated answers in
-`tests/test_kpis.py` (run `pytest`; the arithmetic is in `tests/HAND_CALCULATIONS.md`).
+`tests/test_kpis.py` (run `pytest`; the arithmetic is in `tests/HAND_CALCULATIONS.md`). The
+dashboard's filters are in `kpi/filters.py` (also no Streamlit code) and are tested in
+`tests/test_filters.py`. Each KPI's page on the dashboard is listed in the About page.
 
 **Rules for non-additive KPIs**
 

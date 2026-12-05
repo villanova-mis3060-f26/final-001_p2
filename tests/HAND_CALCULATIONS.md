@@ -64,3 +64,26 @@ occupancy as the mean of listing rates, and the median price as a mean. `pytest`
 4 failures (`test_median_nightly_price`, `test_calendar_occupancy`,
 `test_averaging_rates_is_the_trap`, `test_empty_selection_returns_nan_not_an_error`). We then
 restored the correct code, and all 23 tests passed.
+
+## Dashboard filters (`tests/test_filters.py`, Milestone 4)
+
+The dashboard's slicer logic is in `kpi/filters.py` (no Streamlit code) and is tested on the same
+sample. Listings L1–L3 are in ZIP 20001 and L4–L6 in 20002; L3 is a private room; licenses are
+L1, L2, L5 Licensed, L3 and L6 None, L4 Exempt.
+
+| Check | Hand calculation | Expected | Test |
+|---|---|---|---|
+| No filter, latest scrape | L1–L6 | 6 listings | `test_no_filter_keeps_one_scrape` |
+| Listings in each scrape | earlier L1–L5; latest L1–L6 | 5 and 6 (never added) | `test_all_scrapes_for_trend` |
+| ZIP 20001 + Licensed | L1, L2 | [1, 2] | `test_zip_and_license_filters` |
+| STR only | drops L5 (not STR) and L6 (unknown) | [1, 2, 3, 4] | `test_str_only_drops_false_and_unknown` |
+| Scorecard ignores room type and STR slicers | all six kept | 6 | `test_scorecard_mode_ignores_room_and_str_filters` |
+| Filters that match nothing | empty frame; 0 listings; NaN share | no crash | `test_empty_selection_returns_empty_frame_not_error` |
+| Saturation by ZIP | 20001: 3 × 1,000 / 2,000; 20002: 3 × 1,000 / 4,000 | 1.5; 0.75 | `test_saturation_by_zip` |
+| Licensed group | L1, L2, L5 at $200, $300, $400 → median $300; 3 / 6 of listings; booked ≥ 90: L1 (120), L5 (200) → 2 / 3 | as stated | `test_compare_groups_uses_each_groups_own_rows` |
+| Calendar summary | 12 nights, 9 unavailable → 9 / 12, same as the raw rows | 75% | `test_calendar_summary_keeps_every_night` |
+| Calendar, ZIP 20001 | L1 only: 9 / 10 | 90% | `test_calendar_filter_by_zip` |
+| Rent change, 12 months (20001) | (2,500 − 2,000) / 2,000 | 25% | `test_rent_change_12m` |
+| Scorecard at 60 nights (20001) | L1 $200, L2 $300 → median $250 × 60; break-even 30,000 / 60 | $15,000; $500 | `test_zip_scorecard_accepts_filtered_listings_and_nights` |
+
+With these, `pytest` runs 36 tests (23 KPI + 13 filter), and all pass.

@@ -2,7 +2,7 @@
 MIS3060 Business Intelligence with AI · Final Group Project · Fall 2026
 
 **Team:** Ian Imossi (data engineer), Tory Gauthier (modeler), Jacob Srivastava (dashboard and story lead)
-**Dashboard:** Streamlit Community Cloud URL (added at Milestone 4)
+**Dashboard:** Streamlit app `streamlit_app.py`. Public URL: _add the Streamlit Community Cloud URL here after deploying_
 
 ## Business user and decision
 A DC homeowner-investor who already owns a primary residence in the District and is shopping for a
@@ -45,7 +45,8 @@ python pipeline/01_acquire.py      # downloads raw files, writes data/raw/manife
 python pipeline/02_clean.py        # writes data/clean/*.parquet and data_quality_log.md
 python pipeline/03_build_model.py  # writes the star schema to data/model/ and model_build_log.md
 python pipeline/04_validate.py     # 74 checks: keys, orphans, reconciliation to raw; validation_results.md
-pytest                             # 23 known-answer KPI tests (tests/)
+pytest                             # 36 known-answer tests: 23 KPI + 13 dashboard-filter (tests/)
+streamlit run streamlit_app.py     # the dashboard, at http://localhost:8501
 python pipeline/05_audit_numbers.py  # Milestone 4
 ```
 
@@ -61,6 +62,42 @@ reviewer names and text are personal data), and the DC rows of both Zillow files
 
 Note: Inside Airbnb only keeps recent scrapes available for free. If a snapshot in
 `pipeline/config.py` has been removed, the script stops with a message naming the missing file.
+
+## Dashboard (Milestone 4)
+`streamlit run streamlit_app.py` opens a 5-page app. The sidebar filters (scrape date, ZIP, room
+type, license status, host type, STR only) are drawn once in `streamlit_app.py`, so the same
+selection applies on every page.
+
+| Page | Answers | Highlights |
+|---|---|---|
+| Market Overview | Q3 saturation | 8 headline KPIs, listings in each scrape, ZIP map of listings per 1,000 homes, ranking table |
+| ZIP Scorecard: STR vs. LTR | Q1, Q2 | Median STR price vs. break-even rate by ZIP, STR − LTR map, scorecard table, slider for nights booked (30–90). **Drill-down:** click a row (or pick a ZIP) to see that ZIP's KPIs, rent and home-value history (ZORI, ZHVI), price distribution vs. break-even, and its individual listings |
+| Hosts & Licensing | Q4 | Compare licensed / exempt / none, single vs. multi-listing hosts, or room types on price, achieved revenue, share booked ≥90 nights and calendar occupancy; licensed share by ZIP and by scrape |
+| Demand & Seasonality | Q5 | Calendar occupancy by month and weekday, ZIP × month heatmap, which ZIPs can fill 90 nights |
+| About & Definitions | | User, decision, question-to-page map, KPI definitions (read from `kpi_dictionary.md`), sources, data limits, price coverage by ZIP |
+
+Design choices:
+- **KPI logic stays out of the app.** Pages only draw widgets and charts. Numbers come from
+  `kpi/kpis.py`, and row selection (filters, calendar summary, group comparisons) comes from
+  `kpi/filters.py`. Neither file contains Streamlit code, and both are tested with pytest.
+- **Empty states.** Every page checks whether the filters left any rows and shows a message instead
+  of an empty or broken chart. Scrapes without prices show "n/a" with an explanation, and ZIPs
+  without a Zillow index say so.
+- **The calendar is pre-summed** to listing × month × weekday (580,104 rows instead of 2.5
+  million). The counts are additive, so every occupancy rate equals the rate from the raw rows
+  (`test_calendar_summary_keeps_every_night`).
+- **The maps draw the ZIP shapes from `data/clean/dc_zcta.geojson`** with no basemap. They need no
+  internet connection, so the demo does not depend on map tiles loading.
+
+### Deploying to Streamlit Community Cloud
+1. Push the repository to GitHub. The app needs `data/model/*.parquet`, `data/model/price_coverage_by_zip.csv`,
+   `data/clean/dc_zcta.geojson` and `kpi_dictionary.md`; all are committed (none is in `.gitignore`).
+2. At [share.streamlit.io](https://share.streamlit.io), choose **Create app → Deploy a public app from
+   GitHub**, select this repository, branch `main`, and main file `streamlit_app.py`. Under Advanced
+   settings, choose Python 3.12. No secrets are needed (the Census key is only used by `01_acquire.py`).
+3. Because the repository is private, connect Streamlit to GitHub with an account that can see it.
+   The app itself can still be public.
+4. Paste the app URL at the top of this README.
 
 ## Changes from the Milestone 1 proposal
 - The proposal's `scripts/00_sample_pull.py` is replaced by the numbered pipeline in `pipeline/`;
@@ -91,6 +128,11 @@ data/raw/samples/    committed samples of the large files
 data/clean/          clean tables (Parquet) and row_counts.csv
 data/model/          star schema (Parquet), model_build_log.md, validation_results.md, price_coverage_by_zip.csv
 kpi/kpis.py          all KPI logic (no Streamlit code); imported by the app, tests and audit
+kpi/filters.py       dashboard slicers and summaries (no Streamlit code); tested in tests/test_filters.py
+streamlit_app.py     dashboard entry point: page setup, shared sidebar filters, navigation
+app_pages/           one file per dashboard page
+dashboard/ui.py      Streamlit helpers: cached data, formatting, chart styling, ZIP map
+.streamlit/          app theme (config.toml)
 tests/               pytest known-answer tests and HAND_CALCULATIONS.md
 docs/                star schema diagram (star_schema.dot -> star_schema.png)
 ```
@@ -100,8 +142,9 @@ docs/                star schema diagram (star_schema.dot -> star_schema.png)
 - [x] `data_quality_log.md`
 - [x] `model_design.md` (with star schema image)
 - [x] `kpi_dictionary.md`
-- [x] KPI tests (`tests/`)
-- [ ] Dashboard (app code + URL)
+- [x] KPI tests (`tests/`, 36 tests)
+- [x] Dashboard app code (`streamlit_app.py`, `app_pages/`)
+- [ ] Dashboard public URL (deploy, then add above)
 - [ ] `memo.pdf` and `audit.md`
 - [x] `ai_log.md` (started)
 - [ ] `slides.pdf`
