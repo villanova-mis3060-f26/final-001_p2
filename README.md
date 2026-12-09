@@ -2,7 +2,7 @@
 MIS3060 Business Intelligence with AI · Final Group Project · Fall 2026
 
 **Team:** Ian Imossi (data engineer), Tory Gauthier (modeler), Jacob Srivastava (dashboard and story lead)
-**Dashboard:** Streamlit app `streamlit_app.py`. Public URL: _add the Streamlit Community Cloud URL here after deploying_
+**Dashboard:** Streamlit app `streamlit_app.py`. Public URL: (https://villanova-mis3060-f26-final-001-p2-streamlit-app-gcoe84.streamlit.app/)
 
 ## Business user and decision
 A DC homeowner-investor who already owns a primary residence in the District and is shopping for a
