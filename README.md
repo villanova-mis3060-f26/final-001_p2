@@ -144,7 +144,7 @@ docs/                star schema diagram (star_schema.dot -> star_schema.png)
 - [x] `kpi_dictionary.md`
 - [x] KPI tests (`tests/`, 36 tests)
 - [x] Dashboard app code (`streamlit_app.py`, `app_pages/`)
-- [ ] Dashboard public URL (deploy, then add above)
-- [ ] `memo.pdf` and `audit.md`
+- [x] Dashboard public URL (at the top of this README)
+- [x] `memo.pdf` and `audit.md` (audit: 32 of 32 memo numbers correct; `pipeline/05_audit_numbers.py`)
 - [x] `ai_log.md` (started)
-- [ ] `slides.pdf`
+- [x] `slides.pdf`
